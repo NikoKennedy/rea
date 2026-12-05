@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { localPathStringSchema } from "../localPath.js";
+import { selectedMatchWindow } from "./matchWindow.js";
 
 const argument = z
   .string()
@@ -146,18 +147,15 @@ export const packetCaptureSchema = z
     hardware_acquisition: z.literal("not-performed"),
   })
   .superRefine((report, context) => {
-    const remaining = Math.max(
-      report.output_window.matching_packets - report.selection.match_offset,
-      0,
+    const expected = selectedMatchWindow(
+      report.output_window.matching_packets,
+      report.selection.match_offset,
+      report.selection.match_limit,
     );
-    const expected =
-      report.selection.match_limit === null
-        ? remaining
-        : Math.min(remaining, report.selection.match_limit);
     if (
-      report.packets.length !== expected ||
-      report.output_window.returned_packets !== expected ||
-      report.output_window.has_more !== remaining > expected
+      report.packets.length !== expected.returned ||
+      report.output_window.returned_packets !== expected.returned ||
+      report.output_window.has_more !== expected.hasMore
     )
       context.addIssue({
         code: "custom",

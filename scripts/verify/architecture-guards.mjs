@@ -129,6 +129,12 @@ check(
   ],
 );
 
+check(
+  "tool catalog numeric index selects a contract (resolve by name)",
+  files,
+  /TOOL_CONTRACTS\)\[\d+\]/,
+);
+
 if (failures.length > 0) {
   console.error(`Architecture guards failed:\n\n${failures.join("\n\n")}\n`);
   process.exit(1);

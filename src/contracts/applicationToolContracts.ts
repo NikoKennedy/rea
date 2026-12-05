@@ -30,6 +30,7 @@ import {
 } from "../domain/harmony/harmonyApplication.js";
 import type { ToolContract } from "./toolContractTypes.js";
 import { toolContractMetadata } from "./toolEffects.js";
+import { type ContractNamed, requireContractByName } from "./contractByName.js";
 import { evidenceResultOf } from "./toolOutputSchemaPrimitives.js";
 import {
   JAVASCRIPT_APPLICATION_VERSION_COMPARISON_EXAMPLE,
@@ -319,44 +320,14 @@ export const APPLICATION_TOOL_CONTRACTS = [
   },
 ] as const satisfies readonly ToolContract[];
 
-/** Resolve one named application contract without relying on array position. */
-export function applicationToolContract(
-  name: "trace_application_feature",
-): (typeof APPLICATION_TOOL_CONTRACTS)[0];
-export function applicationToolContract(
-  name: "trace_javascript_semantics",
-): (typeof APPLICATION_TOOL_CONTRACTS)[1];
-export function applicationToolContract(
-  name: "compare_application_versions",
-): (typeof APPLICATION_TOOL_CONTRACTS)[2];
-export function applicationToolContract(
-  name: "compare_source_to_bundle",
-): (typeof APPLICATION_TOOL_CONTRACTS)[3];
-export function applicationToolContract(
-  name: "compare_javascript_export_shapes",
-): (typeof APPLICATION_TOOL_CONTRACTS)[4];
-export function applicationToolContract(
-  name: "build_reconstruction_obligation_ledger",
-): (typeof APPLICATION_TOOL_CONTRACTS)[5];
-export function applicationToolContract(
-  name: "evaluate_reconstruction_coverage",
-): (typeof APPLICATION_TOOL_CONTRACTS)[6];
-export function applicationToolContract(
-  name: "project_android_application_graph",
-): (typeof APPLICATION_TOOL_CONTRACTS)[7];
-export function applicationToolContract(
-  name: "project_apple_application_graph",
-): (typeof APPLICATION_TOOL_CONTRACTS)[8];
-export function applicationToolContract(
-  name: "project_harmony_application_graph",
-): (typeof APPLICATION_TOOL_CONTRACTS)[9];
-export function applicationToolContract(
-  name: (typeof APPLICATION_TOOL_CONTRACTS)[number]["name"],
-): (typeof APPLICATION_TOOL_CONTRACTS)[number] {
-  const contract = APPLICATION_TOOL_CONTRACTS.find(
-    ({ name: candidate }) => candidate === name,
+/** Resolve one named application contract. Catalog order is not an input. */
+export const applicationToolContract = <
+  TName extends (typeof APPLICATION_TOOL_CONTRACTS)[number]["name"],
+>(
+  name: TName,
+): ContractNamed<typeof APPLICATION_TOOL_CONTRACTS, TName> =>
+  requireContractByName(
+    APPLICATION_TOOL_CONTRACTS,
+    name,
+    (missing) => `Missing application tool contract: ${missing}`,
   );
-  if (contract === undefined)
-    throw new Error(`Missing application tool contract: ${name}`);
-  return contract;
-}
